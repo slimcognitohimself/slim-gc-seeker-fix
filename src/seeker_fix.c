@@ -20,15 +20,11 @@
  *                                                         steps with the timings scaled)
  * In state 2 the push is scaled by (timer - n/2) / (n/2), n the state's ticks.
  */
-#include <stddef.h>
 #include <stdint.h>
 
-#ifndef OPENRAC_MOD_TARGET_MINOR /* the build sets it from the manifest\'s "api" */
-#define OPENRAC_MOD_TARGET_MINOR 0
-#endif
 #include "openrac/openrac_mod.h"
 
-OPENRAC_MOD_DEFINE("rac2-seeker-fix", "0.2.1")
+OPENRAC_MOD_DEFINE("rac2-seeker-fix", "0.2.2")
 
 #define CLASS_SEEKER 1497
 #define CLASS_HK22 3329
@@ -36,7 +32,6 @@ OPENRAC_MOD_DEFINE("rac2-seeker-fix", "0.2.1")
 #define TRACKED 64
 
 static const openrac_api* g_api;
-static openrac_mod* g_mod;
 
 /* The disc's numbers (the table above), set by openrac_mod_load. */
 static uint32_t g_hero_moby; /* u32: the player's moby, in the level's moby array */
@@ -147,7 +142,6 @@ static int str_is(const char* a, const char* b) {
 
 OPENRAC_MOD_EXPORT int openrac_mod_load(const openrac_api* api, openrac_mod* mod) {
     g_api = api;
-    g_mod = mod;
     if (!api->game || !str_is(api->game, "rac2") || !api->version) {
         api->fail(mod, "only for Going Commando");
         return 1;
@@ -168,14 +162,3 @@ OPENRAC_MOD_EXPORT int openrac_mod_load(const openrac_api* api, openrac_mod* mod
     api->log(mod, OPENRAC_LOG_INFO, "Seeker Gun and HK-22 missiles hold their place while they lock on");
     return 0;
 }
-
-/* Only for a build without the C runtime (clang -ffreestanding, lld-link /noentry /nodefaultlib);
- * the SDK's CMake build links the runtime, which has its own. */
-#ifdef OPENRAC_FREESTANDING
-int _fltused = 0;
-
-int __stdcall _DllMainCRTStartup(void* h, unsigned reason, void* p) {
-    (void)h; (void)reason; (void)p;
-    return 1;
-}
-#endif
